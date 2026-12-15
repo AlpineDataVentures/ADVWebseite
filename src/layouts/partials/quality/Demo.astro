@@ -1,0 +1,27 @@
+---
+import Band from "@/components/controlling/Band.astro";
+import CtaButton from "@/components/controlling/CtaButton.astro";
+import SectionHead from "@/components/controlling/SectionHead.astro";
+import SolutionAssistantDemo from "@/components/quality/SolutionAssistantDemo";
+import type { CollectionEntry } from "astro:content";
+
+type DemoData = CollectionEntry<"qualityDemo">["data"];
+const { demo } = Astro.props as { demo: DemoData };
+---
+
+<Band id="demo">
+  <SectionHead
+    eyebrow={demo.eyebrow}
+    title={demo.title}
+    highlight={demo.highlight}
+    lead={demo.lead}
+  />
+  <SolutionAssistantDemo client:visible />
+  <div class="mt-7 flex flex-wrap items-center justify-between gap-5">
+    <p class="font-secondary text-base text-text-light dark:text-darkmode-text-light">
+      <b class="text-text-dark dark:text-darkmode-text-dark">{demo.afterLead}</b>
+      {" "}{demo.after}
+    </p>
+    <CtaButton href="#kontakt">{demo.afterCta}</CtaButton>
+  </div>
+</Band>

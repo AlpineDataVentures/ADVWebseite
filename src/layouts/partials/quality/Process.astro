@@ -1,0 +1,43 @@
+---
+import EyebrowTitle from "@/components/EyebrowTitle.astro";
+import Band from "@/components/controlling/Band.astro";
+import type { CollectionEntry } from "astro:content";
+
+type ProcessData = CollectionEntry<"qualityProcess">["data"];
+const { workflow } = Astro.props as { workflow: ProcessData };
+---
+
+<Band id="ablauf" tone="light">
+  <div class="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
+    <div class="grid min-w-0 content-start gap-4">
+      <EyebrowTitle
+        eyebrow={workflow.eyebrow}
+        title={workflow.title}
+        highlight={workflow.highlight}
+      />
+      <p class="font-secondary text-base text-text-light dark:text-darkmode-text-light md:text-lg">
+        {workflow.text}
+      </p>
+      <p class="font-secondary text-base text-text-light dark:text-darkmode-text-light">
+        {workflow.tagline}
+      </p>
+    </div>
+    <ol class="grid min-w-0 border-b border-[#d9d9d9] dark:border-darkmode-border">
+      {workflow.steps.map((step) => (
+        <li class="grid grid-cols-[6rem_1fr] gap-4 border-t border-[#d9d9d9] py-5 dark:border-darkmode-border">
+          <span class="font-secondary font-bold text-[#008a55] dark:text-[#00CE7E]">
+            {step.when}
+          </span>
+          <div>
+            <h3 class="font-primary text-h5 font-bold text-text-dark dark:text-darkmode-text-dark">
+              {step.title}
+            </h3>
+            <p class="font-secondary text-base text-text-light dark:text-darkmode-text-light">
+              {step.text}
+            </p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</Band>

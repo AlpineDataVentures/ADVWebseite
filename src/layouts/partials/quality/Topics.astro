@@ -1,0 +1,197 @@
+---
+/**
+ * Topic switcher with one fixed-price ladder per topic, followed by the
+ * cross-topic Quality-Check offer and the guarantees.
+ *
+ * All panels are rendered server-side (so every price is in the HTML for SEO);
+ * the inline script only toggles `hidden` / `aria-selected`. Without JS the
+ * first topic stays visible.
+ */
+import Band from "@/components/controlling/Band.astro";
+import CtaButton from "@/components/controlling/CtaButton.astro";
+import Guarantees from "@/components/controlling/Guarantees.astro";
+import PriceTier from "@/components/controlling/PriceTier.astro";
+import RunBand from "@/components/controlling/RunBand.astro";
+import SectionHead from "@/components/controlling/SectionHead.astro";
+import { CALENDLY_URL } from "@/components/quality/settings";
+import type { CollectionEntry } from "astro:content";
+
+type TopicsData = CollectionEntry<"qualityTopics">["data"];
+const { topics } = Astro.props as { topics: TopicsData };
+
+// Full class names so Tailwind picks them up.
+const tierGridCols: Record<number, string> = {
+  3: "xl:grid-cols-3",
+  4: "xl:grid-cols-4",
+};
+---
+
+<Band id="themen">
+  <div id="preise" class="scroll-mt-20">
+    <SectionHead
+      eyebrow={topics.eyebrow}
+      title={topics.title}
+      highlight={topics.highlight}
+      lead={topics.lead}
+    />
+  </div>
+
+  <div
+    role="tablist"
+    aria-label="Themen"
+    data-topic-tabs
+    class="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-5"
+  >
+    {topics.topics.map((topic, index) => (
+      <button
+        type="button"
+        role="tab"
+        id={`tab-${topic.id}`}
+        aria-controls={`panel-${topic.id}`}
+        aria-selected={index === 0 ? "true" : "false"}
+        tabindex={index === 0 ? 0 : -1}
+        class="group flex min-h-16 cursor-pointer flex-col items-start gap-0.5 rounded-md border border-border bg-body px-4 py-3 text-left font-secondary text-[0.94rem] font-bold text-text-dark transition-colors hover:border-[#00CE7E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00CE7E] aria-selected:border-[#040404] aria-selected:bg-[#040404] aria-selected:text-white motion-reduce:transition-none dark:border-darkmode-border dark:bg-darkmode-body dark:text-darkmode-text-dark dark:aria-selected:border-[#00CE7E] dark:aria-selected:bg-[#0f2a1f]"
+      >
+        <span class="text-xs font-semibold uppercase tracking-[0.06em] text-text-light group-aria-selected:text-[#00CE7E] dark:text-darkmode-text-light">
+          {topic.number}
+        </span>
+        {topic.label}
+      </button>
+    ))}
+  </div>
+
+  {topics.topics.map((topic, index) => (
+    <div
+      role="tabpanel"
+      id={`panel-${topic.id}`}
+      aria-labelledby={`tab-${topic.id}`}
+      hidden={index !== 0}
+      class="mt-10 grid gap-8"
+    >
+      <div class="flex flex-wrap items-stretch gap-10">
+        <div class="flex min-w-0 flex-[3_1_520px] flex-col gap-4">
+          <h3 class="font-primary text-h3-sm font-bold text-text-dark dark:text-darkmode-text-dark md:text-h3">
+            {topic.title}
+          </h3>
+          <p class="font-secondary text-base text-text-light dark:text-darkmode-text-light md:text-lg">
+            {topic.text}
+          </p>
+          <ul class="list-disc space-y-1.5 pl-5 font-secondary text-base text-text dark:text-darkmode-text-light">
+            {topic.bullets.map((bullet) => (
+              <li>{bullet}</li>
+            ))}
+          </ul>
+          {topic.note && (
+            <p class="font-secondary text-base text-text-light dark:text-darkmode-text-light">
+              <b class="text-text-dark dark:text-darkmode-text-dark">
+                {topic.note.lead}
+              </b>{" "}
+              {topic.note.text}
+            </p>
+          )}
+          {topic.link && (
+            <a
+              href={topic.link.href}
+              class="font-secondary font-bold text-[#008a55] hover:text-text-dark dark:text-[#00CE7E] dark:hover:text-white"
+            >
+              {topic.link.label}
+            </a>
+          )}
+        </div>
+        <aside class="flex min-w-0 flex-[2_1_320px] flex-col justify-center gap-3.5 rounded-lg bg-light p-6 dark:bg-darkmode-light">
+          <p
+            class="font-primary text-5xl leading-[0.6] text-[#00CE7E]"
+            aria-hidden="true"
+          >
+            “
+          </p>
+          <p class="font-primary text-h5 font-bold leading-snug text-text-dark dark:text-darkmode-text-dark">
+            {topic.quote.text}
+          </p>
+          <p class="font-secondary text-sm text-text-light dark:text-darkmode-text-light">
+            {topic.quote.source}
+          </p>
+        </aside>
+      </div>
+
+      <div
+        class={`grid gap-5 md:grid-cols-2 md:pt-6 ${tierGridCols[topic.tiers.length] ?? "xl:grid-cols-4"}`}
+      >
+        {topic.tiers.map((tier) => (
+          <PriceTier tier={tier} defaultHref={CALENDLY_URL} />
+        ))}
+      </div>
+
+      <RunBand
+        title={topic.run.title}
+        text={topic.run.text}
+        price={topic.run.price}
+      />
+    </div>
+  ))}
+
+  <div class="mt-10 flex flex-wrap items-center gap-x-8 gap-y-5 rounded-lg border-2 border-[#00CE7E] p-6 md:p-7">
+    <div class="flex min-w-0 flex-[1_1_420px] flex-col gap-1.5">
+      <p class="font-secondary text-[0.8rem] font-bold uppercase tracking-[0.08em] text-[#C0262D] dark:text-[#ff8a7a]">
+        {topics.qualityCheck.kicker}
+      </p>
+      <h3 class="font-primary text-h4 font-bold text-text-dark dark:text-darkmode-text-dark">
+        {topics.qualityCheck.title}
+      </h3>
+      <p class="font-secondary text-base text-text-light dark:text-darkmode-text-light">
+        {topics.qualityCheck.text}
+      </p>
+    </div>
+    <p class="whitespace-nowrap font-primary text-4xl font-bold leading-none text-text-dark dark:text-darkmode-text-dark">
+      {topics.qualityCheck.price}
+    </p>
+    <CtaButton href="#kontakt">{topics.qualityCheck.cta}</CtaButton>
+  </div>
+
+  <Guarantees
+    items={topics.guarantees}
+    class="mt-8 border-t border-border pt-8 dark:border-darkmode-border"
+  />
+</Band>
+
+<script>
+  // Accessible tabs: click or arrow/Home/End keys switch the visible topic panel.
+  document
+    .querySelectorAll<HTMLElement>("[data-topic-tabs]")
+    .forEach((tablist) => {
+      const tabs = Array.from(
+        tablist.querySelectorAll<HTMLButtonElement>("[role=tab]"),
+      );
+
+      const select = (next: HTMLButtonElement) => {
+        tabs.forEach((tab) => {
+          const active = tab === next;
+          tab.setAttribute("aria-selected", String(active));
+          tab.tabIndex = active ? 0 : -1;
+          const panel = document.getElementById(
+            tab.getAttribute("aria-controls") ?? "",
+          );
+          if (panel) panel.hidden = !active;
+        });
+      };
+
+      tabs.forEach((tab, index) => {
+        tab.addEventListener("click", () => select(tab));
+        tab.addEventListener("keydown", (event) => {
+          const keys: Record<string, number> = {
+            ArrowRight: (index + 1) % tabs.length,
+            ArrowDown: (index + 1) % tabs.length,
+            ArrowLeft: (index - 1 + tabs.length) % tabs.length,
+            ArrowUp: (index - 1 + tabs.length) % tabs.length,
+            Home: 0,
+            End: tabs.length - 1,
+          };
+          if (!(event.key in keys)) return;
+          event.preventDefault();
+          const target = tabs[keys[event.key]];
+          select(target);
+          target.focus();
+        });
+      });
+    });
+</script>

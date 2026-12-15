@@ -1,0 +1,73 @@
+---
+import Base from "@/layouts/Base.astro";
+import { getEntry } from "astro:content";
+import ControllingHeader from "@/components/controlling/ControllingHeader.astro";
+import { CALENDLY_URL } from "@/components/quality/settings";
+import Contact from "@/partials/controlling/Contact.astro";
+import FinalCta from "@/partials/controlling/FinalCta.astro";
+import Calculator from "@/partials/quality/Calculator.astro";
+import Demo from "@/partials/quality/Demo.astro";
+import Hero from "@/partials/quality/Hero.astro";
+import Process from "@/partials/quality/Process.astro";
+import Symptoms from "@/partials/quality/Symptoms.astro";
+import Topics from "@/partials/quality/Topics.astro";
+import Faq from "@/partials/Faq.astro";
+
+const navigation = (await getEntry("qualityNavigation", "navigation"))!;
+const hero = (await getEntry("qualityHero", "hero"))!;
+const symptoms = (await getEntry("qualitySymptoms", "symptoms"))!;
+const topics = (await getEntry("qualityTopics", "topics"))!;
+const calculator = (await getEntry("qualityCalculator", "calculator"))!;
+const demo = (await getEntry("qualityDemo", "demo"))!;
+const workflow = (await getEntry("qualityProcess", "process"))!;
+const contact = (await getEntry("qualityContact", "contact"))!;
+const faq = (await getEntry("qualityFaq", "faq"))!;
+const finalCta = (await getEntry("qualityFinalCta", "final-cta"))!;
+---
+
+<!-- Base provides the shared page shell, SEO metadata, and global site styles. -->
+<Base
+  title="ADV.Quality – Qualitätsmanagement mit Daten und KI"
+  meta_title="Qualitätssicherung mit Daten und KI | ADV.Quality"
+  description="Optische Prüfung per Kamera, FMEA, Predictive Maintenance, Maßnahmenmanagement und Fehlerkatalog: Daten und KI für Ihre Qualitätssicherung. Stufe für Stufe, zum Fixpreis, ab 1.900 €."
+  canonical="https://alpinedata.de/quality/"
+  showHeader={false}
+>
+  <!-- The landing page header is shared with /controlling/ and configured for ADV.Quality. -->
+  <ControllingHeader
+    slot="header"
+    navigation={navigation.data}
+    logo={{
+      src: "/logos/ADV-Quality_Logo.webp",
+      srcDarkmode: "/logos/ADV-Quality_Logo_dark.webp",
+      href: "/quality/",
+    }}
+    calendlyUrl={CALENDLY_URL}
+    secondaryCta={{ label: "Rückruf anfordern", href: "#kontakt" }}
+  />
+
+  <!-- Introduces the offer with a before/after graphic of the final inspection. -->
+  <Hero hero={hero.data} />
+  <!-- Anonymised quotes from initial calls with QM managers. -->
+  <Symptoms symptoms={symptoms.data} />
+  <!-- Five topics, each with its own fixed-price ladder (anchors #themen and #preise). -->
+  <Topics topics={topics.data} />
+  <!-- Estimates the yearly cost of manual inspection from visitor inputs. -->
+  <Calculator calculator={calculator.data} />
+  <!-- Interactive demo of the solution assistant with sample reports. -->
+  <Demo demo={demo.data} />
+  <!-- Why ADV.Quality and how a project runs, from first call to rollout. -->
+  <Process workflow={workflow.data} />
+  <!-- Booking link and contact form (mail to info@alpinedata.de via Netlify function). -->
+  <Contact contact={contact.data} calendlyUrl={CALENDLY_URL} source="ADV.Quality" />
+  <!-- The shared FAQ component is enabled and populated with this page's FAQ content. -->
+  <div id="faq" class="scroll-mt-20">
+    <Faq faq={faq} compact />
+  </div>
+  <!-- Closes the page with the booking action; "Rückruf anfordern" jumps back to the form (callback is preselected). -->
+  <FinalCta
+    finalCta={finalCta.data}
+    calendlyUrl={CALENDLY_URL}
+    secondaryHref="#kontakt"
+  />
+</Base>

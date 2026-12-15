@@ -1,0 +1,66 @@
+---
+/**
+ * Hero graphic of the Quality page: manual sample inspection today vs.
+ * inline camera inspection, followed by three key figures.
+ */
+import type { CollectionEntry } from "astro:content";
+
+type Comparison = CollectionEntry<"qualityHero">["data"]["comparison"];
+type Segment = Comparison["lanes"][number]["segments"][number];
+
+const { comparison } = Astro.props as { comparison: Comparison };
+
+const segmentClasses: Record<Segment["style"], string> = {
+  manual: "border-[#ff8a7a] text-[#ff8a7a]",
+  auto: "border-[#00CE7E] bg-[#00CE7E] text-center font-bold text-black",
+  result: "border-dashed border-[#00CE7E] text-[#00CE7E]",
+};
+
+const laneLabelClasses = {
+  before: "text-[#ff8a7a]",
+  after: "text-[#00CE7E]",
+};
+---
+
+<div
+  role="img"
+  aria-label={comparison.ariaLabel}
+  class="grid min-w-0 gap-5 rounded-lg bg-[#1c1c1c] p-6 text-white shadow-[0_4px_40px_rgba(0,0,0,0.08)] dark:border dark:border-darkmode-border"
+>
+  <div class="flex justify-between gap-3 font-secondary text-sm text-[#b4afb6]">
+    <b class="font-semibold text-white">{comparison.title}</b>
+    <span>{comparison.badge}</span>
+  </div>
+
+  {comparison.lanes.map((lane) => (
+    <div class="grid gap-2">
+      <p
+        class={`font-secondary text-[0.8rem] font-bold uppercase tracking-[0.08em] ${laneLabelClasses[lane.kind]}`}
+      >
+        {lane.label}
+      </p>
+      <div class="grid grid-cols-10 gap-0.75">
+        {lane.segments.map((segment) => (
+          <span
+            class={`min-w-0 rounded-xs border px-1.5 py-2 font-secondary text-[0.7rem] leading-tight wrap-anywhere sm:text-xs ${segmentClasses[segment.style]}`}
+            style={`grid-column: span ${segment.span}`}
+          >
+            {segment.label}
+          </span>
+        ))}
+      </div>
+      <p class="font-secondary text-sm text-[#b4afb6]">{lane.note}</p>
+    </div>
+  ))}
+
+  <div class="grid grid-cols-3 gap-3 border-t border-[#3a3a3a] pt-4">
+    {comparison.stats.map((stat) => (
+      <div>
+        <p class="font-primary text-2xl font-bold leading-tight text-[#00CE7E]">
+          {stat.value}
+        </p>
+        <p class="font-secondary text-[0.8rem] text-[#b4afb6]">{stat.label}</p>
+      </div>
+    ))}
+  </div>
+</div>

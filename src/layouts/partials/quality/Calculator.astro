@@ -1,0 +1,18 @@
+---
+import Band from "@/components/controlling/Band.astro";
+import SectionHead from "@/components/controlling/SectionHead.astro";
+import QualityCalculator from "@/components/quality/QualityCalculator";
+import type { CollectionEntry } from "astro:content";
+
+type CalculatorData = CollectionEntry<"qualityCalculator">["data"];
+const { calculator } = Astro.props as { calculator: CalculatorData };
+---
+
+<Band id="rechner" tone="light">
+  <SectionHead
+    eyebrow={calculator.eyebrow}
+    title={calculator.title}
+    lead={calculator.lead}
+  />
+  <QualityCalculator client:visible />
+</Band>

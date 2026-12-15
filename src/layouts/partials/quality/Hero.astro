@@ -1,0 +1,57 @@
+---
+import EyebrowTitle from "@/components/EyebrowTitle.astro";
+import CtaButton from "@/components/controlling/CtaButton.astro";
+import InspectionComparison from "@/components/quality/InspectionComparison.astro";
+import { CALENDLY_URL } from "@/components/quality/settings";
+import type { CollectionEntry } from "astro:content";
+
+type HeroData = CollectionEntry<"qualityHero">["data"];
+const { hero } = Astro.props as { hero: HeroData };
+---
+
+<section class="bg-body py-16 dark:bg-darkmode-body md:py-20">
+  <div class="container">
+    <div class="grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
+      <div class="grid min-w-0 gap-6">
+        <p class="flex flex-wrap items-center gap-2.5 font-secondary text-lg font-semibold text-[#008a55] dark:text-[#00CE7E]">
+          <span class="inline-flex rounded-full border border-[#C0262D] px-2.5 py-0.5 text-[0.8rem] font-bold tracking-[0.02em] text-[#C0262D] dark:border-[#ff8a7a] dark:text-[#ff8a7a]">
+            {hero.badge}
+          </span>
+          {hero.eyebrow}
+        </p>
+        <EyebrowTitle
+          as="h1"
+          size="h1"
+          title={hero.title}
+          highlight={hero.highlight}
+        />
+        <p class="max-w-xl font-secondary text-lg text-text-light dark:text-darkmode-text-light md:text-xl">
+          {hero.lead}
+        </p>
+        <div class="grid gap-2.5">
+          <div class="flex flex-wrap gap-3">
+            <CtaButton href={CALENDLY_URL}>{hero.primaryCta}</CtaButton>
+            <CtaButton href="#themen" variant="outline">
+              {hero.secondaryCta}
+            </CtaButton>
+          </div>
+          <small class="font-secondary text-sm text-text-light dark:text-darkmode-text-light">
+            {hero.ctaNote}
+          </small>
+        </div>
+        <ul class="flex flex-wrap gap-x-5 gap-y-1.5 font-secondary text-base text-text-light dark:text-darkmode-text-light">
+          {hero.trustPoints.map((point) => (
+            <li class="flex items-center gap-1.5">
+              <span
+                class="h-1.75 w-1.75 shrink-0 rounded-full bg-[#00CE7E]"
+                aria-hidden="true"
+              />
+              {point}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <InspectionComparison comparison={hero.comparison} />
+    </div>
+  </div>
+</section>

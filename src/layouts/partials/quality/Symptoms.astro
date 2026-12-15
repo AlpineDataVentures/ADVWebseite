@@ -1,0 +1,37 @@
+---
+import TodoMarker from "@/components/TodoMarker.astro";
+import Band from "@/components/controlling/Band.astro";
+import SectionHead from "@/components/controlling/SectionHead.astro";
+import type { CollectionEntry } from "astro:content";
+
+type SymptomsData = CollectionEntry<"qualitySymptoms">["data"];
+const { symptoms } = Astro.props as { symptoms: SymptomsData };
+---
+
+<Band id="symptome" tone="light">
+  <SectionHead
+    eyebrow={symptoms.eyebrow}
+    title={symptoms.title}
+    highlight={symptoms.highlight}
+  />
+  <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    {
+      symptoms.items.map((item) => (
+        <article class="grid content-start gap-3.5 rounded-lg border border-border bg-body p-6 dark:border-darkmode-border dark:bg-darkmode-body">
+          <code class="font-secondary text-2xl font-bold text-[#C0262D] dark:text-[#ff8a7a]">
+            {item.code}
+          </code>
+          <p class="font-primary text-h5 font-bold leading-snug text-text-dark dark:text-darkmode-text-dark">
+            {item.quote}
+          </p>
+          <p class="font-secondary text-base text-text-light dark:text-darkmode-text-light">
+            {item.text}
+          </p>
+        </article>
+      ))
+    }
+  </div>
+  <p class="mt-8 font-secondary text-sm text-text-light dark:text-darkmode-text-light">
+    {symptoms.note} <TodoMarker text={symptoms.todo} />
+  </p>
+</Band>
