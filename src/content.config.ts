@@ -770,6 +770,158 @@ const controllingContactCollection = defineCollection({
   schema: landingContactSchema,
 });
 
+// Quality landing page (/quality/) sections
+const qualityLoader = (filename: string) =>
+  glob({ pattern: `${filename}.md`, base: "src/content/quality" });
+
+/** Optional words of a heading that are rendered with the brand gradient. */
+const highlightField = z.string().optional();
+
+const qualityNavigationCollection = defineCollection({
+  loader: qualityLoader("navigation"),
+  schema: landingNavigationSchema,
+});
+
+const qualityHeroCollection = defineCollection({
+  loader: qualityLoader("hero"),
+  schema: z.object({
+    badge: z.string(),
+    eyebrow: z.string(),
+    title: z.string(),
+    highlight: highlightField,
+    lead: z.string(),
+    primaryCta: z.string(),
+    secondaryCta: z.string(),
+    ctaNote: z.string(),
+    trustPoints: z.array(z.string()),
+    // Before/after graphic next to the hero text (InspectionComparison.astro).
+    comparison: z.object({
+      title: z.string(),
+      badge: z.string(),
+      ariaLabel: z.string(),
+      lanes: z.array(
+        z.object({
+          label: z.string(),
+          kind: z.enum(["before", "after"]),
+          note: z.string(),
+          segments: z.array(
+            z.object({
+              label: z.string(),
+              /** Width in a 10-column grid. */
+              span: z.number(),
+              style: z.enum(["manual", "auto", "result"]),
+            }),
+          ),
+        }),
+      ),
+      stats: z.array(z.object({ value: z.string(), label: z.string() })),
+    }),
+  }),
+});
+
+const qualitySymptomsCollection = defineCollection({
+  loader: qualityLoader("symptoms"),
+  schema: z.object({
+    eyebrow: z.string(),
+    title: z.string(),
+    highlight: highlightField,
+    items: z.array(
+      z.object({ code: z.string(), quote: z.string(), text: z.string() }),
+    ),
+    note: z.string(),
+    todo: z.string().optional(),
+  }),
+});
+
+const qualityTopicsCollection = defineCollection({
+  loader: qualityLoader("topics"),
+  schema: z.object({
+    eyebrow: z.string(),
+    title: z.string(),
+    highlight: highlightField,
+    lead: z.string(),
+    topics: z.array(
+      z.object({
+        /** Stable key used for tab/panel IDs. */
+        id: z.string(),
+        number: z.string(),
+        label: z.string(),
+        title: z.string(),
+        text: z.string(),
+        bullets: z.array(z.string()),
+        note: z.object({ lead: z.string(), text: z.string() }).optional(),
+        link: z.object({ label: z.string(), href: z.string() }).optional(),
+        quote: z.object({ text: z.string(), source: z.string() }),
+        tiers: z.array(pricingTierSchema),
+        run: z.object({
+          title: z.string(),
+          text: z.string(),
+          price: z.string(),
+        }),
+      }),
+    ),
+    qualityCheck: z.object({
+      kicker: z.string(),
+      title: z.string(),
+      text: z.string(),
+      price: z.string(),
+      cta: z.string(),
+    }),
+    guarantees: z.array(guaranteeSchema),
+  }),
+});
+
+const qualityCalculatorCollection = defineCollection({
+  loader: qualityLoader("calculator"),
+  schema: z.object({
+    eyebrow: z.string(),
+    title: z.string(),
+    lead: z.string(),
+  }),
+});
+
+const qualityDemoCollection = defineCollection({
+  loader: qualityLoader("demo"),
+  schema: z.object({
+    eyebrow: z.string(),
+    title: z.string(),
+    highlight: highlightField,
+    lead: z.string(),
+    afterLead: z.string(),
+    after: z.string(),
+    afterCta: z.string(),
+  }),
+});
+
+const qualityProcessCollection = defineCollection({
+  loader: qualityLoader("process"),
+  schema: z.object({
+    eyebrow: z.string(),
+    title: z.string(),
+    highlight: highlightField,
+    text: z.string(),
+    tagline: z.string(),
+    steps: z.array(
+      z.object({ when: z.string(), title: z.string(), text: z.string() }),
+    ),
+  }),
+});
+
+const qualityContactCollection = defineCollection({
+  loader: qualityLoader("contact"),
+  schema: landingContactSchema,
+});
+
+const qualityFaqCollection = defineCollection({
+  loader: qualityLoader("faq"),
+  schema: landingFaqSchema,
+});
+
+const qualityFinalCtaCollection = defineCollection({
+  loader: qualityLoader("final-cta"),
+  schema: landingFinalCtaSchema,
+});
+
 // About ADV collection
 const aboutAdvCollection = defineCollection({
   loader: glob({ pattern: "**/-*.{md,mdx}", base: "src/content/about-adv" }),
@@ -821,4 +973,16 @@ export const collections = {
   controllingFaq: controllingFaqCollection,
   controllingFinalCta: controllingFinalCtaCollection,
   controllingContact: controllingContactCollection,
+
+  // Quality landing page sections
+  qualityNavigation: qualityNavigationCollection,
+  qualityHero: qualityHeroCollection,
+  qualitySymptoms: qualitySymptomsCollection,
+  qualityTopics: qualityTopicsCollection,
+  qualityCalculator: qualityCalculatorCollection,
+  qualityDemo: qualityDemoCollection,
+  qualityProcess: qualityProcessCollection,
+  qualityContact: qualityContactCollection,
+  qualityFaq: qualityFaqCollection,
+  qualityFinalCta: qualityFinalCtaCollection,
 };
