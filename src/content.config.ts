@@ -467,11 +467,81 @@ const resultOverviewSectionCollection = defineCollection({
 const controllingLoader = (filename: string) =>
   glob({ pattern: `${filename}.md`, base: "src/content/controlling" });
 
+// Landing page schemas shared by Controlling and Quality, so both pages can
+// feed the same header, contact, FAQ and closing CTA components.
+const landingNavigationSchema = z.object({
+  links: z.array(z.object({ label: z.string(), href: z.string() })),
+});
+
+const landingFaqSchema = z.object({
+  enable: z.boolean(),
+  title: z.string(),
+  items: z.array(
+    z.object({
+      question: z.string(),
+      answer_short: z.string(),
+      answer_long: z.string(),
+      /** Internal review note, shown as a red placeholder marker until resolved. */
+      todo: z.string().optional(),
+    }),
+  ),
+});
+
+const landingFinalCtaSchema = z.object({
+  title: z.string(),
+  text: z.string(),
+  primary: z.string(),
+  secondary: z.string(),
+});
+
+const landingContactSchema = z.object({
+  eyebrow: z.string(),
+  title: z.string(),
+  lead: z.string(),
+  booking: z.object({
+    title: z.string(),
+    cta: z.string(),
+    points: z.array(z.string()),
+    people: z.array(
+      z.object({
+        name: z.string(),
+        role: z.string(),
+        image: z.string(),
+      }),
+    ),
+  }),
+  form: z.object({
+    title: z.string(),
+    typeLegend: z.string(),
+    types: z.array(
+      z.object({
+        value: z.string(),
+        label: z.string(),
+        submit: z.string(),
+      }),
+    ),
+    name: z.string(),
+    company: z.string(),
+    email: z.string(),
+    phone: z.string(),
+    phoneHint: z.string(),
+    when: z.string(),
+    whenOptions: z.array(z.string()),
+    message: z.string(),
+    optional: z.string(),
+    messagePlaceholder: z.string(),
+    privacy: z.string(),
+    privacyLink: z.string(),
+    successTitle: z.string(),
+    success: z.string(),
+    error: z.string(),
+    sending: z.string(),
+  }),
+});
+
 const controllingNavigationCollection = defineCollection({
   loader: controllingLoader("navigation"),
-  schema: z.object({
-    links: z.array(z.object({ label: z.string(), href: z.string() })),
-  }),
+  schema: landingNavigationSchema,
 });
 
 const controllingHeroCollection = defineCollection({
@@ -582,36 +652,45 @@ const controllingQuickStartCollection = defineCollection({
   }),
 });
 
+// Shared by the Controlling and Quality landing pages (rendered by PriceTier.astro).
+const pricingTierSchema = z.object({
+  step: z.string(),
+  duration: z.string(),
+  title: z.string(),
+  sub: z.string(),
+  prefix: z.string().optional(),
+  price: z.string(),
+  priceNote: z.string(),
+  items: z.array(z.string()),
+  cta: z.string(),
+  /** CTA target; the page's Calendly link is used when omitted. */
+  href: z.string().optional(),
+  highlight: z.boolean().optional(),
+  badge: z.string().optional(),
+});
+
+// Shared by both landing pages (rendered by Guarantees.astro).
+const guaranteeSchema = z.object({
+  title: z.string(),
+  text: z.string(),
+  /** Internal review note, shown as a red placeholder marker until resolved. */
+  todo: z.string().optional(),
+});
+
 const controllingPricingCollection = defineCollection({
   loader: controllingLoader("pricing"),
   schema: z.object({
     eyebrow: z.string(),
     title: z.string(),
     lead: z.string(),
-    tiers: z.array(
-      z.object({
-        step: z.string(),
-        duration: z.string(),
-        title: z.string(),
-        sub: z.string(),
-        prefix: z.string().optional(),
-        price: z.string(),
-        priceNote: z.string(),
-        items: z.array(z.string()),
-        cta: z.string(),
-        highlight: z.boolean().optional(),
-        badge: z.string().optional(),
-      }),
-    ),
+    tiers: z.array(pricingTierSchema),
     run: z.object({
       title: z.string(),
       text: z.string(),
       price: z.string(),
       cta: z.string(),
     }),
-    guarantees: z.array(
-      z.object({ title: z.string(), text: z.string() }),
-    ),
+    guarantees: z.array(guaranteeSchema),
   }),
 });
 
@@ -678,75 +757,17 @@ const controllingWhitepaperCollection = defineCollection({
 
 const controllingFaqCollection = defineCollection({
   loader: controllingLoader("faq"),
-  schema: z.object({
-    enable: z.boolean(),
-    title: z.string(),
-    items: z.array(
-      z.object({
-        question: z.string(),
-        answer_short: z.string(),
-        answer_long: z.string(),
-      }),
-    ),
-  }),
+  schema: landingFaqSchema,
 });
 
 const controllingFinalCtaCollection = defineCollection({
   loader: controllingLoader("final-cta"),
-  schema: z.object({
-    title: z.string(),
-    text: z.string(),
-    primary: z.string(),
-    secondary: z.string(),
-  }),
+  schema: landingFinalCtaSchema,
 });
 
 const controllingContactCollection = defineCollection({
   loader: controllingLoader("contact"),
-  schema: z.object({
-    eyebrow: z.string(),
-    title: z.string(),
-    lead: z.string(),
-    booking: z.object({
-      title: z.string(),
-      cta: z.string(),
-      points: z.array(z.string()),
-      people: z.array(
-        z.object({
-          name: z.string(),
-          role: z.string(),
-          image: z.string(),
-        }),
-      ),
-    }),
-    form: z.object({
-      title: z.string(),
-      typeLegend: z.string(),
-      types: z.array(
-        z.object({
-          value: z.string(),
-          label: z.string(),
-          submit: z.string(),
-        }),
-      ),
-      name: z.string(),
-      company: z.string(),
-      email: z.string(),
-      phone: z.string(),
-      phoneHint: z.string(),
-      when: z.string(),
-      whenOptions: z.array(z.string()),
-      message: z.string(),
-      optional: z.string(),
-      messagePlaceholder: z.string(),
-      privacy: z.string(),
-      privacyLink: z.string(),
-      successTitle: z.string(),
-      success: z.string(),
-      error: z.string(),
-      sending: z.string(),
-    }),
-  }),
+  schema: landingContactSchema,
 });
 
 // About ADV collection

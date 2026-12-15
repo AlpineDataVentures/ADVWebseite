@@ -5,18 +5,42 @@ import type { CollectionEntry } from "astro:content";
 import CtaButton from "./CtaButton.astro";
 import { CALENDLY_URL } from "./settings";
 
+/**
+ * Sticky header for the product landing pages (Controlling, Quality).
+ * All props except navigation default to the Controlling page.
+ */
 type NavigationData = CollectionEntry<"controllingNavigation">["data"];
-const { navigation } = Astro.props as { navigation: NavigationData };
+
+interface Props {
+  navigation: NavigationData;
+  /** Product logo for light and dark mode plus the logo link target. */
+  logo?: { src: string; srcDarkmode: string; href: string };
+  /** Booking link for the primary "Erstgespräch vereinbaren" button. */
+  calendlyUrl?: string;
+  /** Optional outline button shown next to the primary CTA on desktop. */
+  secondaryCta?: { label: string; href: string };
+}
+
+const {
+  navigation,
+  logo = {
+    src: "/logos/ADV-Control_Logo.webp",
+    srcDarkmode: "/logos/ADV-Control_Logo_dark.webp",
+    href: "/controlling/",
+  },
+  calendlyUrl = CALENDLY_URL,
+  secondaryCta,
+} = Astro.props as Props;
 ---
 
 <header class="header sticky top-0 z-30">
   <nav class="navbar container" aria-label="Seitennavigation">
     <div class="order-0 flex items-center gap-3">
       <Logo
-        src="/logos/ADV-Control_Logo.webp"
-        srcDarkmode="/logos/ADV-Control_Logo_dark.webp"
+        src={logo.src}
+        srcDarkmode={logo.srcDarkmode}
         displayWidth={160}
-        href="/controlling/"
+        href={logo.href}
       />
     </div>
 
@@ -57,8 +81,15 @@ const { navigation } = Astro.props as { navigation: NavigationData };
           </a>
         </li>
       ))}
+      {secondaryCta && (
+        <li class="mt-4 mr-2 inline-block lg:hidden">
+          <CtaButton href={secondaryCta.href} variant="outline" small>
+            {secondaryCta.label}
+          </CtaButton>
+        </li>
+      )}
       <li class="mt-4 inline-block lg:hidden">
-        <CtaButton href={CALENDLY_URL} small>
+        <CtaButton href={calendlyUrl} small>
           Erstgespräch vereinbaren
         </CtaButton>
       </li>
@@ -66,9 +97,14 @@ const { navigation } = Astro.props as { navigation: NavigationData };
 
     <div class="order-1 ml-auto flex items-center md:order-2 lg:ml-0">
       <ThemeSwitcher className="mr-5" />
-      <div class="hidden lg:block">
+      <div class="hidden gap-2 lg:flex">
+        {secondaryCta && (
+          <CtaButton href={secondaryCta.href} variant="outline" small>
+            {secondaryCta.label}
+          </CtaButton>
+        )}
         <CtaButton
-          href={CALENDLY_URL}
+          href={calendlyUrl}
           small
           class="shadow-[0_10px_24px_rgba(2,199,128,0.22)] transition hover:-translate-y-0.5"
         >

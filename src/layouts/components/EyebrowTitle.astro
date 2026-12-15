@@ -2,6 +2,8 @@
 interface Props {
   eyebrow?: string;
   title: string;
+  /** Optional part of the title rendered with the brand gradient (first match only). */
+  highlight?: string;
   as?: "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
   size?: "h1" | "h2" | "h3" | "h4";
   class?: string;
@@ -10,6 +12,7 @@ interface Props {
 const {
   eyebrow,
   title,
+  highlight,
   as: Tag = "h2",
   size = "h2",
   class: className = "",
@@ -22,6 +25,17 @@ const sizes = {
   h3: "text-h3-sm md:text-h3",
   h4: "text-h4-sm md:text-h4",
 };
+
+// Split the title around the highlight; falls back to plain text if it is not found.
+const highlightIndex = highlight ? title.indexOf(highlight) : -1;
+const parts =
+  highlight && highlightIndex >= 0
+    ? [
+        title.slice(0, highlightIndex),
+        highlight,
+        title.slice(highlightIndex + highlight.length),
+      ]
+    : null;
 ---
 
 <div class={className}>
@@ -35,6 +49,16 @@ const sizes = {
   <Tag
     class={`font-primary font-bold text-dark dark:text-darkmode-text-dark lg:max-w-[50vw] ${sizes[size as keyof typeof sizes]}`}
   >
-    {title}
+    {
+      parts ? (
+        <>
+          {parts[0]}
+          <span class="adv-contact-gradient">{parts[1]}</span>
+          {parts[2]}
+        </>
+      ) : (
+        title
+      )
+    }
   </Tag>
 </div>

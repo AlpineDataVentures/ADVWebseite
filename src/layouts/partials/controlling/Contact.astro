@@ -6,7 +6,20 @@ import type { CollectionEntry } from "astro:content";
 import { CALENDLY_URL } from "@/components/controlling/settings";
 
 type ContactData = CollectionEntry<"controllingContact">["data"];
-const { contact } = Astro.props as { contact: ContactData };
+
+interface Props {
+  contact: ContactData;
+  /** Booking link; defaults to the Controlling Calendly page. */
+  calendlyUrl?: string;
+  /** Product name appended to the mail subject, e.g. "ADV.Quality". */
+  source?: string;
+}
+
+const {
+  contact,
+  calendlyUrl = CALENDLY_URL,
+  source = "ADV.Control",
+} = Astro.props as Props;
 const { booking, form } = contact;
 const inputClass =
   "mt-1 w-full min-w-0 rounded border border-border bg-body px-3 py-2.5 font-secondary text-base font-normal text-text-dark focus:border-[#00CE7E] focus:ring-[#00CE7E] dark:border-darkmode-border dark:bg-darkmode-body dark:text-darkmode-text-dark";
@@ -34,7 +47,7 @@ const boxClass =
         ))}
       </ul>
       <div>
-        <CtaButton href={CALENDLY_URL}>{booking.cta}</CtaButton>
+        <CtaButton href={calendlyUrl}>{booking.cta}</CtaButton>
       </div>
       <div class="grid gap-4 border-t border-border pt-5 dark:border-darkmode-border">
         {booking.people.map((person) => (
@@ -69,6 +82,7 @@ const boxClass =
         data-contact-form
         data-error={form.error}
         data-sending={form.sending}
+        data-source={source}
       >
         <fieldset class="border-0 p-0">
           <legend class={`${labelClass} mb-2`}>{form.typeLegend}</legend>
@@ -276,7 +290,7 @@ const boxClass =
               lastname: rest.join(" ") || "-",
               email: field("email").value,
               phone: field("phone").value,
-              reason: `${type.dataset.label} (ADV.Control)`,
+              reason: `${type.dataset.label} (${formEl.dataset.source})`,
               website: field("website").value,
               message: lines.join("\n"),
             }),

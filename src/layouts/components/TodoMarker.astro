@@ -1,0 +1,20 @@
+---
+/**
+ * Red dashed marker for content that still needs internal review
+ * (e.g. "Annahme: bitte prüfen"). Fed from optional `todo` fields in the
+ * content collections; remove the field once the text is approved.
+ */
+interface Props {
+  text?: string;
+}
+
+const { text } = Astro.props as Props;
+---
+
+{
+  text && (
+    <span class="inline-block rounded-xs border border-dashed border-[#b3261e] px-2 py-px align-middle font-secondary text-[0.8rem] font-semibold text-[#b3261e] dark:border-[#ff8a7a] dark:text-[#ff8a7a]">
+      {text}
+    </span>
+  )
+}

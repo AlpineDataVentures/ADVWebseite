@@ -4,7 +4,20 @@ import type { CollectionEntry } from "astro:content";
 import { CALENDLY_URL } from "@/components/controlling/settings";
 
 type FinalCtaData = CollectionEntry<"controllingFinalCta">["data"];
-const { finalCta } = Astro.props as { finalCta: FinalCtaData };
+
+interface Props {
+  finalCta: FinalCtaData;
+  /** Booking link for the primary button; defaults to the Controlling Calendly page. */
+  calendlyUrl?: string;
+  /** Target of the secondary button; defaults to the Controlling whitepaper section. */
+  secondaryHref?: string;
+}
+
+const {
+  finalCta,
+  calendlyUrl = CALENDLY_URL,
+  secondaryHref = "#whitepaper",
+} = Astro.props as Props;
 ---
 
 <section class="w-full bg-black py-20 dark:bg-white">
@@ -18,8 +31,8 @@ const { finalCta } = Astro.props as { finalCta: FinalCtaData };
       {finalCta.text}
     </p>
     <div class="flex flex-wrap gap-3">
-      <CtaButton href={CALENDLY_URL}>{finalCta.primary}</CtaButton>
-      <CtaButton href="#whitepaper" variant="outline">
+      <CtaButton href={calendlyUrl}>{finalCta.primary}</CtaButton>
+      <CtaButton href={secondaryHref} variant="outline">
         {finalCta.secondary}
       </CtaButton>
     </div>

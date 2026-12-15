@@ -1,0 +1,30 @@
+---
+/** Three-column list of commitments (fixed price, crediting, environment) below the pricing. */
+import TodoMarker from "@/components/TodoMarker.astro";
+import type { CollectionEntry } from "astro:content";
+
+type Guarantee =
+  CollectionEntry<"controllingPricing">["data"]["guarantees"][number];
+
+interface Props {
+  items: Guarantee[];
+  class?: string;
+}
+
+const { items, class: className = "" } = Astro.props as Props;
+---
+
+<div class={`grid gap-6 md:grid-cols-3 ${className}`}>
+  {items.map((item) => (
+    <div class="grid content-start gap-1.5 border-l-2 border-[#00CE7E] pl-5">
+      <h3 class="font-primary text-h5 font-bold text-text-dark dark:text-darkmode-text-dark">
+        {item.title}
+      </h3>
+      <p class="font-secondary text-base text-text-light dark:text-darkmode-text-light">
+        {item.text}
+        {item.todo && " "}
+        <TodoMarker text={item.todo} />
+      </p>
+    </div>
+  ))}
+</div>

@@ -1,0 +1,69 @@
+---
+/**
+ * One step of a fixed-price ladder. Used by the Controlling pricing section
+ * and by every topic panel on the Quality page.
+ */
+import type { CollectionEntry } from "astro:content";
+import CtaButton from "./CtaButton.astro";
+
+type Tier = CollectionEntry<"controllingPricing">["data"]["tiers"][number];
+
+interface Props {
+  tier: Tier;
+  /** CTA target used when the tier has no own `href`, usually the page's Calendly link. */
+  defaultHref: string;
+}
+
+const { tier, defaultHref } = Astro.props as Props;
+---
+
+<article
+  class={`relative flex min-w-0 flex-col gap-5 rounded-lg border bg-light p-6 transition duration-300 hover:-translate-y-1 hover:border-[#00CE7E] hover:shadow-[0_14px_30px_rgba(0,0,0,0.08)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:bg-darkmode-light dark:hover:shadow-[0_14px_30px_rgba(0,0,0,0.4)] ${
+    tier.highlight
+      ? "border-[1.5px] border-[#00CE7E] md:-mt-6"
+      : "border-border dark:border-darkmode-border"
+  }`}
+>
+  {tier.badge && (
+    <span class="absolute -top-3 left-6 rounded-full bg-[#00CE7E] px-3 py-0.5 font-secondary text-xs font-bold text-black">
+      {tier.badge}
+    </span>
+  )}
+  <p class="flex justify-between gap-3 font-secondary text-sm font-bold text-[#008a55] dark:text-[#00CE7E]">
+    <span>{tier.step}</span>
+    <span class="text-right text-text-light dark:text-darkmode-text-light">
+      {tier.duration}
+    </span>
+  </p>
+  <div class="grid gap-1.5">
+    <h3 class="font-primary text-h4 font-bold text-text-dark dark:text-darkmode-text-dark">
+      {tier.title}
+    </h3>
+    <p class="font-secondary text-base text-text-light dark:text-darkmode-text-light">
+      {tier.sub}
+    </p>
+  </div>
+  <div>
+    <p class="font-primary text-3xl font-bold leading-none text-[#008a55] dark:text-[#00CE7E]">
+      {tier.prefix && (
+        <small class="mr-1 text-base font-medium">{tier.prefix}</small>
+      )}
+      {tier.price}
+    </p>
+    <p class="mt-2 font-secondary text-sm text-text-light dark:text-darkmode-text-light">
+      {tier.priceNote}
+    </p>
+  </div>
+  <ul class="list-disc space-y-1.5 pl-5 font-secondary text-base text-text dark:text-darkmode-text-light">
+    {tier.items.map((item) => (
+      <li>{item}</li>
+    ))}
+  </ul>
+  <CtaButton
+    href={tier.href ?? defaultHref}
+    variant={tier.highlight ? "primary" : "outline"}
+    class="mt-auto w-full whitespace-normal text-center"
+  >
+    {tier.cta}
+  </CtaButton>
+</article>

@@ -1,4 +1,5 @@
 ---
+import TodoMarker from "@/components/TodoMarker.astro";
 import { markdownify } from "@/lib/utils/textConverter";
 const { faq, compact = false } = Astro.props;
 ---
@@ -30,6 +31,8 @@ const { faq, compact = false } = Astro.props;
             question: string;
             answer_short: string;
             answer_long: string;
+            /** Optional internal review note, rendered as a red placeholder marker. */
+            todo?: string;
           }) => (
             <details
               class:list={[
@@ -69,6 +72,7 @@ const { faq, compact = false } = Astro.props;
                   set:html={markdownify(item.answer_short)}
                 />{" "}
                 <span set:html={markdownify(item.answer_long)} />
+                {item.todo && <TodoMarker text={item.todo} />}
               </p>
             </details>
           ),
